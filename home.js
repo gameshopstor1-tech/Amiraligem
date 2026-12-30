@@ -87,8 +87,11 @@ const SALES = {};
   }
   const render = window.renderProducts;
   window.renderProducts = () => {
-    if (!isOwnerLoggedIn()) products.forEach(p => {
-      if (SALES[p.id] && p.price > SALES[p.id]) { p.oldPrice = p.price; p.price = SALES[p.id]; }
+    products.forEach(p => {
+      if (p.oldPrice && p.price === p.salePrice) p.price = p.oldPrice;
+      delete p.oldPrice; delete p.salePrice;
+      const v = SALES[p.id];
+      if (v > 0 && p.price > v) { p.oldPrice = p.price; p.price = p.salePrice = v; }
     });
     render(); noEmoji(document.getElementById("productGrid")); shelves();
   };
@@ -169,4 +172,114 @@ const SALES = {};
   };
   window.renderProducts();
   document.getElementById("home").after(best);
+})();
+
+// ورود امن‌تر، مدیریت تخفیف و پرفروش‌های خودکار
+(() => {
+  const $ = id => document.getElementById(id);
+  const norm = v => String(v || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[\s@]/g, "").toLowerCase();
+  const accounts = () => { try { return JSON.parse(localStorage.getItem("gsAccounts") || "[]"); } catch (e) { return []; } };
+
+  // ورود: فقط با شماره/آیدی ثبت‌نام‌شده و کد کاربری
+  $("loginName").placeholder = "شماره تلفن یا آیدی تلگرام";
+  document.querySelector('label[for="loginName"]').textContent = "شماره تلفن یا آیدی ثبت‌نام‌شده";
+  $("loginName").insertAdjacentHTML("afterend", '<label for="loginCode">کد کاربری</label><input id="loginCode" type="text" dir="ltr" autocomplete="off" placeholder="USR-XXXXX-XXXX">');
+  window.loginToShop = async () => {
+    const contact = norm($("loginName").value), code = $("loginCode").value.trim().toUpperCase(), err = $("loginError");
+    if (!contact || !code) { err.textContent = "شماره/آیدی و کد کاربری را وارد کن. اگر حساب نداری ثبت‌نام کن."; return; }
+    if (!$("notRobot").checked) { err.textContent = "لطفاً تیک «من ربات نیستم» را بزن."; return; }
+    err.textContent = "در حال بررسی...";
+    let user = accounts().find(u => u.userCode === code && norm(u.contact) === contact);
+    if (!user) {
+      const r = (await sbGet("users", "select=*&user_code=eq." + encodeURIComponent(code))).find(r => norm(r.contact) === contact);
+      if (r) user = { fullName: r.full_name, name: r.name || r.full_name, contact: r.contact, userCode: r.user_code, isRegistered: true };
+    }
+    if (!user) { err.textContent = "حسابی با این مشخصات پیدا نشد."; return; }
+    setCurrentUser(user); closeAuth(); showToast(`خوش آمدی ${user.name}`);
+  };
+  const set = window.setCurrentUser;
+  window.setCurrentUser = u => {
+    set(u);
+    if (u && u.isRegistered && !accounts().some(a => a.userCode === u.userCode)) {
+      localStorage.setItem("gsAccounts", JSON.stringify([...accounts(), u]));
+      setTimeout(() => alert("کد کاربری تو برای ورود بعدی. حتماً ذخیره‌اش کن:\n" + u.userCode), 300);
+    }
+  };
+
+  // پرفروش‌ها: انتخاب دستی مالک، ذخیره در bestsellers.json
+  let top = null;
+  const render = window.renderProducts;
+  window.renderProducts = () => {
+    if (top) bestsellerIds = new Set(top);
+    render();
+    document.querySelectorAll('#productGrid [onclick^="toggleBestseller"]').forEach(b => b.remove());
+    document.querySelectorAll("#productGrid .product").forEach(card => {
+      const m = card.querySelector('[onclick^="addToCart("]').getAttribute("onclick").match(/\d+/);
+      const p = products.find(x => x.id === +m[0]);
+      if (p.oldPrice) card.querySelector(".price").insertAdjacentHTML("beforebegin",
+        `<span class="off">تخفیف</span> <del>${money(p.oldPrice)}</del>`);
+    });
+  };
+  // تخفیف‌ها در discounts.json
+  $("ownerPriceList").insertAdjacentHTML("beforebegin", `<div class="sale-box"><b>تخفیف و پرفروش</b>
+    <select id="saleId">${products.map(p => `<option value="${p.id}">${p.title}</option>`).join("")}</select>
+    <input id="salePrice" type="number" inputmode="numeric" placeholder="قیمت با تخفیف (تومان)؛ خالی = حذف تخفیف">
+    <input id="saleToken" type="password" autocomplete="off" placeholder="توکن GitHub">
+    <button class="btn primary" type="button" id="saleSave">ثبت و انتشار تخفیف</button><button class="btn ghost" type="button" id="bestSave">افزودن / برداشتن برچسب پرفروش</button><small id="saleMsg"></small></div>`);
+  $("saleSave").onclick = async () => {
+    if (!isOwnerLoggedIn()) return;
+    const msg = $("saleMsg"), token = $("saleToken").value.trim(), value = Number($("salePrice").value), id = +$("saleId").value;
+    const p = products.find(x => x.id === id), base = p.oldPrice || p.price;
+    if (!token) { msg.textContent = "توکن را وارد کن."; return; }
+    if (value && (value < 0 || value >= base)) { msg.textContent = `قیمت باید کمتر از ${money(base)} باشد.`; return; }
+    const next = { ...SALES };
+    if (value) next[id] = Math.round(value); else delete next[id];
+    msg.textContent = "در حال انتشار...";
+    try {
+      const api = `https://api.github.com/repos/${PRICE_REPO_OWNER}/${PRICE_REPO_NAME}/contents/discounts.json`;
+      const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
+      const cur = await fetch(api + "?t=" + Date.now(), { headers });
+      if (!cur.ok && cur.status !== 404) throw 0;
+      const sha = cur.ok ? (await cur.json()).sha : undefined;
+      const res = await fetch(api, { method: "PUT", headers, body: JSON.stringify({ message: "Update discounts", branch: PRICE_REPO_BRANCH, sha, content: btoa(JSON.stringify(next)) }) });
+      if (!res.ok) throw 0;
+      delete SALES[id]; Object.assign(SALES, next);
+      window.renderProducts(); renderCart();
+      msg.textContent = "ثبت شد. چند دقیقه دیگر همه مشتریان می‌بینند.";
+    } catch (e) { msg.textContent = "انتشار ناموفق بود. توکن و دسترسی Contents را بررسی کن."; }
+  };
+  $("bestSave").onclick = async () => {
+    if (!isOwnerLoggedIn()) return;
+    const msg = $("saleMsg"), token = $("saleToken").value.trim(), id = +$("saleId").value;
+    if (!token) { msg.textContent = "توکن را وارد کن."; return; }
+    const next = new Set(top || bestsellerIds);
+    const added = !next.delete(id);
+    if (added) next.add(id);
+    msg.textContent = "در حال انتشار...";
+    try {
+      const api = `https://api.github.com/repos/${PRICE_REPO_OWNER}/${PRICE_REPO_NAME}/contents/bestsellers.json`;
+      const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
+      const cur = await fetch(api + "?t=" + Date.now(), { headers });
+      if (!cur.ok && cur.status !== 404) throw 0;
+      const sha = cur.ok ? (await cur.json()).sha : undefined;
+      const res = await fetch(api, { method: "PUT", headers, body: JSON.stringify({ message: "Update bestsellers", branch: PRICE_REPO_BRANCH, sha, content: btoa(JSON.stringify([...next])) }) });
+      if (!res.ok) throw 0;
+      top = [...next];
+      window.renderProducts();
+      msg.textContent = added ? "برچسب پرفروش اضافه شد." : "برچسب پرفروش برداشته شد.";
+    } catch (e) { msg.textContent = "انتشار ناموفق بود. توکن و دسترسی Contents را بررسی کن."; }
+  };
+  fetch("./bestsellers.json?v=" + Date.now(), { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null).then(d => { if (d) { top = d; window.renderProducts(); } }).catch(() => {});
+  // ویرایشگر قیمت باید قیمت اصلی را ببیند، نه قیمت تخفیفی
+  ["renderOwnerPrices", "editProductPrice"].forEach(name => {
+    const fn = window[name];
+    window[name] = (...args) => {
+      products.forEach(p => { if (p.oldPrice && p.price === p.salePrice) p.price = p.oldPrice; delete p.oldPrice; });
+      fn(...args);
+      window.renderProducts();
+    };
+  });
+  fetch("./discounts.json?v=" + Date.now(), { cache: "no-store" })
+    .then(r => r.ok ? r.json() : {}).then(d => { Object.assign(SALES, d); window.renderProducts(); renderCart(); }).catch(() => {});
 })();
