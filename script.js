@@ -7,7 +7,7 @@ const OWNER_USER = "admin";
 // رمز مالک دیگر به صورت متن ساده در کد نیست؛ فقط هش SHA-256 آن ذخیره شده.
 // برای تغییر رمز: در کنسول مرورگر (F12) این را اجرا کن و خروجی را اینجا بگذار:
 // crypto.subtle.digest("SHA-256", new TextEncoder().encode("رمز-جدید")).then(b=>console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")))
-const OWNER_PASS_HASH = "465e6d58371f896f7d22e2a3ab3232642b9b6eae3367502b878c2028366b7ed3";
+const OWNER_PASS_HASH = "22e89c9c27f4f839265b780f8e79018b47a12cabe6183624f5c73ce4d3bec39e";
 async function sha256Hex(text) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
