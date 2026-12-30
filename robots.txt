@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gameshopstor1-tech.github.io/Game_shopstor/sitemap.xml
