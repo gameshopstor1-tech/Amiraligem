@@ -1691,7 +1691,7 @@ async function renderCollabOrders() {
 
 // Shared prices are read publicly from prices.json and published by the owner through GitHub's Contents API.
 const PRICE_REPO_OWNER = "gameshopstor1-tech";
-const PRICE_REPO_NAME = "Game_shopstor";
+const PRICE_REPO_NAME = "Amiraligem";
 const PRICE_REPO_BRANCH = "main";
 
 async function loadSharedPrices() {
