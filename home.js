@@ -283,3 +283,39 @@ const SALES = {};
   fetch("./discounts.json?v=" + Date.now(), { cache: "no-store" })
     .then(r => r.ok ? r.json() : {}).then(d => { Object.assign(SALES, d); window.renderProducts(); renderCart(); }).catch(() => {});
 })();
+
+// پرداخت: برچسب پیشنهادی، فیلدهای اجباری و راهنمای خرید
+(() => {
+  const $ = id => document.getElementById(id);
+  document.querySelector('input[name="payMethod"][value="telegram"]').parentElement.querySelector("span")
+    .insertAdjacentHTML("afterend", ' <em class="off">پیشنهادی</em>');
+  const email = $("orderEmail");
+  document.querySelector('label[for="orderEmail"]').textContent = "ایمیل بازی (اجباری)";
+  email.insertAdjacentHTML("afterend", '<label for="orderTg">آیدی تلگرام جهت ارتباط (اجباری)</label><input id="orderTg" type="text" dir="ltr" maxlength="33" placeholder="@username">');
+
+  const confirm = window.confirmOrder;
+  window.confirmOrder = () => {
+    const mail = email.value.trim(), tg = $("orderTg").value.trim();
+    if (!mail) { showToast("ایمیل بازی را وارد کن"); email.focus(); return; }
+    if (!/^@?\w{5,32}$/.test(tg)) { showToast("آیدی تلگرام را درست وارد کن"); $("orderTg").focus(); return; }
+    return confirm();
+  };
+  const save = window.saveOrderToCloud;
+  window.saveOrderToCloud = order => save({ ...order, contact: [order.contact, "تلگرام: @" + $("orderTg").value.trim().replace("@", "")].filter(Boolean).join(" | ") });
+
+  $("contact").insertAdjacentHTML("beforebegin", `<section class="section" id="guide"><div class="container">
+  <details class="guide"><summary>راهنمای خرید</summary>
+  <p>درود دوست عزیز<br>به راهنمای ثبت سفارش خوش آمدید<br>مراحل ثبت سفارش را با دقت بخوانید</p>
+  <ol><li>ابتدا در سایت ثبت‌نام کنید</li>
+  <li>در صفحه پرداخت، پرداخت از طریق تلگرام رو بزنید</li>
+  <li>فیلدهای اجباری از جمله ایمیل و آیدی تلگرامتون رو وارد کنید</li>
+  <li>مبلغ سفارشتون رو با هماهنگی به شماره کارت در صفحه پرداخت واریز کنید</li>
+  <li>شناسه رسید رو وارد کنید و سفارشتون رو ثبت کنید و رسید خود را در تلگرام به آیدی پشتیبان (<a href="https://t.me/Amir_Ali_1_8" target="_blank" rel="noopener">@Amir_Ali_1_8</a>) ارسال کنید</li>
+  <li>در نهایت شماره سفارشتون رو تحویل پشتیبانی بدهید تا سفارشتون انجام شود</li></ol>
+  <p><b>توجه:</b> زمان سفارشات از ۱ دقیقه تا ۴۸ ساعت هست، لطفاً صبور باشید</p></details></div></section>`);
+  $("helpBox").querySelector("b").insertAdjacentHTML("afterend", '<button class="btn ghost" type="button" id="guideBtn">راهنمای خرید</button>');
+  $("guideBtn").onclick = () => {
+    showMain(); $("helpBox").classList.remove("open");
+    const d = document.querySelector(".guide"); d.open = true; d.scrollIntoView({behavior:"smooth", block:"center"});
+  };
+})();
