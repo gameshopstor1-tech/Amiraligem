@@ -1,0 +1,29 @@
+:root{--bg:#030a10;--panel:#08131c;--panel2:#0c1a25;--border:#153040;--g:#12f08a}
+body{background:var(--bg);overflow-x:hidden}
+#home,.notice,#authBtn,.header .brand,.header .logo,.header nav,.shelf{display:none!important}
+.header{margin:0;top:0;border-width:0 0 1px;border-radius:0;background:var(--bg)}
+.header .container{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.am-logo{font:900 22px Vazirmatn,sans-serif;color:#fff;direction:ltr;margin-inline-end:auto}.am-logo b{color:var(--g)}.am-logo small{display:block;font-size:10px;text-align:center}
+.am-ic{position:relative;background:none;border:0;color:#fff;padding:6px;cursor:pointer}
+.am-ic svg,.dock svg,.trust svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.badge{position:absolute;top:-2px;left:-2px;background:var(--g);color:#032;border-radius:20px;font:800 11px/18px sans-serif;min-width:18px;text-align:center}
+.header-search{order:9;flex:1 1 100%;max-width:none}
+.am-menu{display:none;flex:1 1 100%;gap:8px;flex-wrap:wrap}.am-menu.open{display:flex}
+.am{padding:0 12px;display:grid;gap:16px;margin:12px auto;max-width:1100px}
+.slides{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slide{flex:0 0 92%;scroll-snap-align:center;min-height:170px;border-radius:20px;border:1px solid var(--border);padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(115deg,#03110d 40%,var(--c))}
+.slide h3{margin:8px 0;font-size:20px}.slide img{width:96px;height:96px;border-radius:22px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tiles button{background:var(--panel);border:1px solid var(--border);border-radius:14px;color:#fff;padding:10px 2px;font:700 12px Vazirmatn,sans-serif;display:grid;justify-items:center;gap:5px}
+.tiles img,.tiles i{width:44px;height:44px;border-radius:12px;font-style:normal;display:grid;place-items:center;background:#10302a;color:var(--g);font-weight:900}
+.am h2{font-size:18px;margin:0;display:flex;justify-content:space-between;align-items:center}.am h2 a{font-size:12px;color:var(--g)}
+.row{display:flex;gap:10px;overflow-x:auto;padding:10px 0 4px;scroll-snap-type:x mandatory}
+.pc{position:relative;flex:0 0 min(44vw,200px);scroll-snap-align:start;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:32px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px}
+.pc .tg{position:absolute;top:8px;right:8px;background:var(--g);color:#032;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:800}
+.pc img{width:76px;height:76px;border-radius:18px}.pc strong{color:var(--g);margin-top:auto}.pc del{color:#789;font-size:12px}
+.pc .btn{width:100%;background:var(--g);color:#032}
+.heart{position:absolute;top:6px;left:8px;background:none;border:0;color:#cde;font-size:20px;cursor:pointer}.heart.on{color:#ff4d6d}
+.empty{color:#9ab;border:1px dashed var(--border);border-radius:14px;padding:14px;flex:1}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:10px 2px;text-align:center;font-size:10px;color:var(--g)}
+.trust span{display:grid;justify-items:center;gap:4px;color:#fff}.trust svg{color:var(--g)}
+.dock{border-radius:0}.dock button{position:relative}.dock .badge{left:22%}.dock .home{color:var(--g)}
