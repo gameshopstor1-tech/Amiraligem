@@ -1,0 +1,12 @@
+.fab-guide{position:fixed;z-index:31;right:14px;bottom:calc(176px + env(safe-area-inset-bottom,0px));width:68px;height:68px;border-radius:50%;background:#12f08a;color:#032;border:0;font:800 11px/1.5 Vazirmatn,sans-serif;cursor:pointer}
+.help-box{bottom:calc(254px + env(safe-area-inset-bottom,0px))}
+.auth-card{position:relative;max-height:90vh;overflow-y:auto}
+#ownerPanel{padding:14px 0;font-size:13px}
+#ownerPanel h2{font-size:19px}#ownerPanel h3{font-size:15px}
+#ownerPanel .container{width:100%;padding:0 10px;box-sizing:border-box}
+#ownerPanel .section-head{flex-wrap:wrap;gap:8px}
+#ownerPanel .owner-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#ownerPanel .owner-tabs button,#ownerPanel .btn{padding:8px;font-size:12px;min-height:0}
+#ownerPanel input,#ownerPanel select{width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:8px}
+#ownerPanel .owner-price-row{display:grid;grid-template-columns:1fr 130px;gap:8px;align-items:center}
+#ownerPanel .owner-list>*{max-width:100%;overflow-wrap:anywhere;padding:10px}
